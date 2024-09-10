@@ -39,14 +39,14 @@ func (t tech) init(form *widget.Form, box *widget.Box) {
 	techSelect.SetSelected(defaultTech)
 	techSelect.PlaceHolder = defaultTech
 	techSelect.Selected = defaultTech
-	t.techChanged(defaultTech)
-	techSelect.OnChanged = t.techChanged
+	t.techChangeHandler(defaultTech)
+	techSelect.OnChanged = t.techChangeHandler
 	form.AppendItem(widget.NewFormItem("Tech Level", techSelect))
 
 	box.Children = append(box.Children, detailTech)
 }
 
-func (t tech) techChanged(tlSelected string) {
+func (t tech) techChangeHandler(tlSelected string) {
 	t.level = tlSelected
 	t.offset = techToOffset(tlSelected)
 	detailTech.SetText(fmt.Sprintf("Tech Level %s\n", t.level))

@@ -17,6 +17,20 @@ var (
 	summaryLabel               = *widget.NewLabel("Summary goes here")
 )
 
+func getTons() float32 {
+	return hullDetails.getTons() + techDetails.getTons() + drives.getTons() +
+		electronics.getTons() + berths.getTons()
+}
+
+func getCargo() float32 {
+	return float32(hullDetails.tons) - getTons()
+}
+
+func getCost() float32 {
+	return hullDetails.getCost() + drives.getCost() +
+		electronics.getCost() + berths.getCost()
+}
+
 func (s summaryStruct) init(form *widget.Form, box *widget.Box) {
 	summary.cargo = getCargo()
 	summary.tons = float32(hullDetails.tons)

@@ -29,23 +29,3 @@ func main() {
 	w.SetContent(ui)
 	w.ShowAndRun()
 }
-
-func getTons() (result float32) {
-	result = hullDetails.getTons() + techDetails.getTons() + drives.getTons() +
-		electronics.getTons() + berths.getTons()
-
-	return
-}
-
-func getCargo() (result float32) {
-	result = float32(hullDetails.tons) - getTons()
-
-	return
-}
-
-func getCost() (result float32) {
-	result = hullDetails.getCost() + drives.getCost() +
-		electronics.getCost() + berths.getCost()
-
-	return
-}

@@ -20,6 +20,13 @@ type allBerths struct {
 	berths []*berthDetails
 }
 
+type berthSummary struct {
+	summary string
+	count   int
+	tons    float32
+	cost    float32
+}
+
 var (
 	sum = widget.NewLabel("Summary")
 
@@ -113,6 +120,13 @@ func (b allBerths) fixupSliders() {
 	stateroomSlider = widget.NewSlider(0.0, float64(hullDetails.tons)/1.25)
 }
 
+func (b allBerths) updateBerths() {
+	calcBerths()
+	if getTons() < 0 {
+
+	}
+}
+
 func stateroomsChanged(newSelection float64) {
 	if stateroom.count != int(newSelection) {
 		stateroom.count = int(newSelection)
@@ -127,29 +141,32 @@ func lowBerthChanged(newSelection float64) {
 	}
 }
 
-func updateBerths() {
-	count := 0
-	tons := float32(0.0)
-	cost := float32(0.0)
-	crew, summ := getOperationsCrew()
+func calcBerths() berthSummary {
+	result := berthSummary{
+		"Initializing", 0,
+		float32(0.0), float32(0.0),
+	}
+	crew, summary := getOperationsCrew()
 	staffStateroom.count = crew
 	for _, berth := range berths.berths {
-		count += berth.count
-		tons += float32(berth.count) * berth.tonsPer
-		cost += float32(berth.count) * berth.costPer
+		result.count += berth.count
+		result.tons += float32(berth.count) * berth.tonsPer
+		result.cost += float32(berth.count) * berth.costPer
 		if berth.count > 0 {
-			summ += fmt.Sprintf(" %dx %s costing %.1f for %.1f tons\n",
+			summary += fmt.Sprintf(" %dx %s costing %.1f for %.1f tons\n",
 				berth.count, berth.description, float32(berth.count)*berth.costPer,
 				float32(berth.count)*berth.tonsPer)
 		}
 	}
+	return result
+}
+
+func updateBerths() {
+	bSum := calcBerths()
 	sum.SetText(fmt.Sprintf("%sTotal %d berths costing %.1f using %.1f tons",
-		summ, count, cost, tons))
+		bSum.summary, bSum.count, bSum.cost, bSum.tons))
 	sum.Refresh()
 	sum.Show()
-	berthTons = tons
-	berthCost = cost
-
 	summary.update()
 }
 
@@ -161,10 +178,9 @@ func (b allBerths) getCost() float32 {
 	return berthCost
 }
 
-func getBerthsCrew(staff2support int) (crew int, description string) {
-	crew = 1 + (staff2support)/8
-	description = fmt.Sprintf("%d stewards", crew)
-
+func getStewards(staff2support int) (stewards int, description string) {
+	stewards = int(0.125 * (7 + float32(staff2support)))
+	description = fmt.Sprintf("%d stewards", stewards)
 	return
 }
 

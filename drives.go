@@ -43,8 +43,6 @@ var (
 		"11", "12", "13", "14", "15", "16", "17", "18", "19", "20",
 	}
 
-	tech4JDrives = []int{0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 14, 18}
-
 	jSelect *widget.Select
 	mSelect *widget.Select
 	pSelect *widget.Select
@@ -58,11 +56,6 @@ var (
 
 	driveLabel      = *widget.NewLabel("Drive details go here")
 	driveDetailsBox = widget.NewVBox(&driveLabel)
-
-	// Jump drives cost 2 MCr/ton
-	jCost = float32(2)
-	// Maneuvewr drives cost .5 MCr/ton
-	mCost = float32(0.5)
 
 	// Fraction of ship tonnage required, indexed by drive # (0-8 for jump & maneuver as they are optional)
 	mTon = []float32{0.0, 0.01, 0.0125, 0.015, 0.0175, 0.025, 0.0325, 0.04, 0.0475}
@@ -189,38 +182,59 @@ func (d driveDetails) getDriveDetails() (driveDetails string) {
 
 func (d driveDetails) updateDrives() (jChanged bool, mChanged bool) {
 	jChanged = false
+	maxP := 8
 	maxJ := 8
 	maxM := 8
 	// maxP := 20
 
 	switch techDetails.offset {
 	case 0:
-		maxJ = 0
-		maxM = 5
-	case 1:
+		maxP = 3
 		maxJ = 1
 		maxM = 6
-	case 2:
+	case 1:
+		maxP = 5
 		maxJ = 2
 		maxM = 6
-	case 3:
+	case 2:
+		maxP = 8
 		maxJ = 3
-		maxM = 6
-	case 4:
-		maxJ = 4
-		maxM = 6
-	case 5:
-		maxJ = 5
-		maxM = 6
-	case 6:
-		maxJ = 6
 		maxM = 7
-	case 7:
-		maxJ = 7
+	case 3:
+		maxP = 9
+		maxJ = 4
+		maxM = 7
+	case 4:
+		maxP = 10
+		maxJ = 5
 		maxM = 8
+	case 5:
+		maxP = 11
+		maxJ = 6
+		maxM = 9
+	case 6:
+		maxP = 12
+		maxJ = 9
+		maxM = 12
+	case 7:
+		maxP = 14
+		maxJ = 15
+		maxM = 16
+	case 8:
+		maxP = 18
+		maxJ = 17
+		maxM = 20
+	case 9:
+		maxP = 20
+		maxJ = 20
+		maxM = 20
+	case 10:
+		maxP = 20
+		maxJ = 20
+		maxM = 20
 	}
-	if maxJ > d.p.perf {
-		maxJ = d.p.perf
+	if maxJ > maxP {
+		maxJ = maxP
 	}
 	if d.j.perf > maxJ {
 		jChanged = true
