@@ -1,15 +1,16 @@
 package main
 
 import (
-	"fyne.io/fyne/app"
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2/app"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/widget"
 )
 
 func main() {
 	// setup the bits for the view - see view.go for definitions
 	settings = widget.NewForm()
 	secondSettings = widget.NewForm()
-	details = widget.NewVBox()
+	details = container.NewVBox()
 
 	a := app.New()
 	w := a.NewWindow("Traveller SRD Capital Ship Star Ship Designer")
@@ -25,7 +26,7 @@ func main() {
 	berths.init(secondSettings, details)
 	summary.init(settings, details)
 
-	ui := widget.NewHBox(settings, secondSettings, details)
+	ui := container.NewHBox(settings, secondSettings, details)
 	w.SetContent(ui)
 	w.ShowAndRun()
 }

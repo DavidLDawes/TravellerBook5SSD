@@ -21,11 +21,11 @@ jobs:
       with:
         go-version: '1.27'
 
-    # Fyne uses cgo and needs the OpenGL and X11 development headers
+    # Fyne uses cgo and needs the OpenGL, X11 and Wayland development headers
     - name: Install Fyne system dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y --no-install-recommends libgl1-mesa-dev xorg-dev
+        sudo apt-get install -y --no-install-recommends libgl1-mesa-dev xorg-dev libwayland-dev libxkbcommon-dev
 
     - name: Build
       run: go build -v ./...

@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"strconv"
 
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/widget"
 )
 
 type hull struct {
@@ -36,8 +37,8 @@ var (
 	hullSelect  *widget.Select
 	armorSelect *widget.Select
 
-	hullLabel  = *widget.NewLabel("Hull: 1000 tons")
-	armorLabel = *widget.NewLabel("Unarmored")
+	hullLabel  = widget.NewLabel("Hull: 1000 tons")
+	armorLabel = widget.NewLabel("Unarmored")
 
 	armorTonCostByTech = []float32{
 		0.025, 0.025, .0125, .0125, .0125, .0125, .00833333, .00833333, .00666666, .005, .004, .003, .002, .002,
@@ -57,7 +58,7 @@ var (
 	}
 )
 
-func (h *hull) init(form *widget.Form, box *widget.Box) {
+func (h *hull) init(form *widget.Form, box *fyne.Container) {
 	hullSelect = widget.NewSelect(hullSizes, stringValuedNothing)
 	hullSelect.SetSelected(defaultHullString)
 	hullSelect.PlaceHolder = defaultHullString
@@ -74,7 +75,8 @@ func (h *hull) init(form *widget.Form, box *widget.Box) {
 
 	form.AppendItem(widget.NewFormItem("Hull", hullSelect))
 	form.AppendItem(widget.NewFormItem("Armor", armorSelect))
-	box.Children = append(box.Children, &hullLabel, &armorLabel)
+	box.Add(hullLabel)
+	box.Add(armorLabel)
 
 	h.tons = defaultHull
 	h.tonString = defaultHullString

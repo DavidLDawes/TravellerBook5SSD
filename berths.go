@@ -3,7 +3,9 @@ package main
 import (
 	"fmt"
 
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/widget"
 )
 
 type berthDetails struct {
@@ -44,7 +46,7 @@ var (
 		"110", "111", "112", "113", "114", "115", "116", "117", "118", "119",
 		"120",
 	}
-	berthDetailsBox = widget.NewVBox(sum)
+	berthDetailsBox = container.NewVBox(sum)
 	berthTons       float32
 	berthCost       float32
 
@@ -90,7 +92,7 @@ var (
 	// luxuryXSuiteSlider     *widget.Slider
 )
 
-func (b allBerths) init(form *widget.Form, box *widget.Box) {
+func (b allBerths) init(form *widget.Form, box *fyne.Container) {
 	stateroomSlider = widget.NewSlider(0.0, 200.0)
 	stateroomSlider.Value = 0
 	stateroomSlider.Show()
@@ -104,7 +106,7 @@ func (b allBerths) init(form *widget.Form, box *widget.Box) {
 	form.AppendItem(widget.NewFormItem("Staterooms", stateroomSlider))
 	form.AppendItem(widget.NewFormItem("Low Berths", lowBerthSlider))
 
-	box.Children = append(box.Children, berthDetailsBox)
+	box.Add(berthDetailsBox)
 	updateBerths()
 }
 

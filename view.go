@@ -1,6 +1,9 @@
 package main
 
-import "fyne.io/fyne/widget"
+import (
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/widget"
+)
 
 var (
 	saveButton = widget.NewButton("Save", saveMe)
@@ -9,7 +12,7 @@ var (
 	settings       *widget.Form
 	secondSettings *widget.Form
 	// and all the details in one panel after that
-	details    *widget.Box
+	details    *fyne.Container
 	noneString = "None"
 )
 

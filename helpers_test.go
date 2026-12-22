@@ -4,8 +4,9 @@ import (
 	"os"
 	"testing"
 
-	"fyne.io/fyne/test"
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/test"
+	"fyne.io/fyne/v2/widget"
 )
 
 // TestMain installs Fyne's headless test driver so widgets work without a display.
@@ -30,7 +31,7 @@ func setupUI(t *testing.T) {
 
 	settings = widget.NewForm()
 	secondSettings = widget.NewForm()
-	details = widget.NewVBox()
+	details = container.NewVBox()
 
 	techDetails.init(settings, details)
 	hullDetails.init(settings, details)
