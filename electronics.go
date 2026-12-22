@@ -139,10 +139,10 @@ var (
 	computerLabel    = *widget.NewLabel("Computer details go here")
 )
 
-func (e electronicsDetails) init(form *widget.Form, box *widget.Box) {
+func (e *electronicsDetails) init(form *widget.Form, box *widget.Box) {
 	box.Children = append(box.Children, &electronicsLabel, &computerLabel)
 
-	electronicsSelect = widget.NewSelect(e.getSelections(generalSelections), stringValuedNothing)
+	electronicsSelect = widget.NewSelect(e.getSelections(e.getElectronicSelections()), stringValuedNothing)
 	electronicsSelect.SetSelected(e.description)
 	electronicsSelect.Selected = e.description
 	electronicsSelect.Show()
@@ -185,7 +185,7 @@ func (e electronicsDetails) updateComputer() (computerDetails string) {
 	return
 }
 
-func (e electronicsDetails) computerChanged(newSelection string) {
+func (e *electronicsDetails) computerChanged(newSelection string) {
 	for _, comp := range computerSelections {
 		if comp == newSelection {
 			convert, err := strconv.ParseInt(comp, 10, 16)
@@ -200,32 +200,41 @@ func (e electronicsDetails) computerChanged(newSelection string) {
 	}
 }
 
-func (e electronicsDetails) electronicsChanged(newSelection string) {
-	id := e.electronicsIndex(newSelection)
-	if id > -1 {
-		electronics.computer = e.getElectronicSelections()[id].computer
-		e.massByTL = e.getElectronicSelections()[id].massByTL
-		e.costByTL = e.getElectronicSelections()[id].costByTL
-		e.description = newSelection
-		e.advanced = e.getElectronicSelections()[id].advanced
-		e.array = e.getElectronicSelections()[id].array
-		e.military = e.getElectronicSelections()[id].military
-		e.tlMin = e.getElectronicSelections()[id].tlMin
-
-		electronicsLabel.SetText(e.updateElectronics())
-		electronicsLabel.Show()
-		if hullDetails.isCapital() {
-			electronicsSelect = widget.NewSelect(e.getSelections(capitalSelections), stringValuedNothing)
-		} else {
-			electronicsSelect = widget.NewSelect(e.getSelections(generalSelections), stringValuedNothing)
-		}
-		summary.update()
+func (e *electronicsDetails) electronicsChanged(newSelection string) {
+	suite, err := e.getDetails(newSelection)
+	if err != nil {
+		return
 	}
+	// the suite brings its own computer, which can then be changed separately
+	*e = suite
+	computerSelect.Selected = strconv.Itoa(int(e.computer))
+	computerSelect.Refresh()
+
+	electronicsLabel.SetText(e.updateElectronics())
+	computerLabel.SetText(e.updateComputer())
+	summary.update()
+}
+
+// refreshSelections offers the suites available for the current hull and tech
+// level, falling back to the commercial suite if the current one is not.
+func (e *electronicsDetails) refreshSelections() {
+	electronicsSelect.Options = e.getSelections(e.getElectronicSelections())
+	if e.electronicsIndex(e.description) < 0 {
+		electronicsSelect.Selected = CommercialElectronics.description
+		e.electronicsChanged(electronicsSelect.Selected)
+	}
+	electronicsSelect.Refresh()
+	// mass and cost depend on the tech level
+	electronicsLabel.SetText(e.updateElectronics())
 }
 
 func (e electronicsDetails) getElectronicSelections() (available []electronicsDetails) {
+	choices := generalSelections
+	if hullDetails.isCapital() {
+		choices = capitalSelections
+	}
 	available = make([]electronicsDetails, 0)
-	for _, nextDetails := range generalSelections {
+	for _, nextDetails := range choices {
 		if nextDetails.tlMin <= techDetails.offset {
 			available = append(available, nextDetails)
 		}

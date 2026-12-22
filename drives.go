@@ -63,6 +63,8 @@ var (
 	jCost = float32(2)
 	// Maneuvewr drives cost .5 MCr/ton
 	mCost = float32(0.5)
+	// Power plants cost .5 MCr/ton
+	pCost = float32(0.5)
 
 	// Fraction of ship tonnage required, indexed by drive # (0-8 for jump & maneuver as they are optional)
 	mTon = []float32{0.0, 0.01, 0.0125, 0.015, 0.0175, 0.025, 0.0325, 0.04, 0.0475}
@@ -75,8 +77,7 @@ var (
 	pTonByTech = []float32{1.25, 1.0, 1.0, 1.0, 1.0, 0.75, 0.6, 0.5, 0.4, 0.33, 0.25, 0.2, 0.1666}
 )
 
-func (d driveDetails) init(form *widget.Form, box *widget.Box) {
-	driveLabel.SetText(d.getDriveDetails())
+func (d *driveDetails) init(form *widget.Form, box *widget.Box) {
 	box.Children = append(box.Children, driveDetailsBox)
 
 	jSelect = widget.NewSelect(driveSelections, stringValuedNothing)
@@ -105,14 +106,16 @@ func (d driveDetails) init(form *widget.Form, box *widget.Box) {
 	form.AppendItem(widget.NewFormItem("Maneuver Drive", mSelect))
 	form.AppendItem(widget.NewFormItem("Power Plant", pSelect))
 	form.AppendItem(widget.NewFormItem("Antimatter", amCheck))
+
+	// size the default drives for the default hull and tech level
+	d.updateDrives()
 }
 
-func (d driveDetails) jChange(newJump string) {
+func (d *driveDetails) jChange(newJump string) {
 	if len(newJump) > 0 && len(newJump) < 3 {
 		for offset, nextValue := range driveSelections {
 			if newJump == nextValue {
 				d.j.perf = offset
-				d.j.tons = jTon[offset] * float32(hullDetails.tons)
 				d.updateDrives()
 
 				break
@@ -121,12 +124,11 @@ func (d driveDetails) jChange(newJump string) {
 	}
 }
 
-func (d driveDetails) mChange(newManeuver string) {
+func (d *driveDetails) mChange(newManeuver string) {
 	if len(newManeuver) > 0 && len(newManeuver) < 3 {
 		for offset, nextValue := range driveSelections {
 			if newManeuver == nextValue {
 				d.m.perf = offset
-				d.m.tons = mTon[offset] * float32(hullDetails.tons)
 				d.updateDrives()
 
 				break
@@ -135,14 +137,12 @@ func (d driveDetails) mChange(newManeuver string) {
 	}
 }
 
-func (d driveDetails) pChange(newPower string) {
+func (d *driveDetails) pChange(newPower string) {
 	if len(newPower) > 0 && len(newPower) < 3 {
 		for offset, nextValue := range powerSelections {
 			if newPower == nextValue {
-				d.p.perf = offset
-				d.p.tons = pTon[d.p.perf-1] * hullDetails.getHullTons()
-				// d.p.cost =
-				// d.p.eng =
+				// power plants start at 1, not 0
+				d.p.perf = offset + 1
 				d.updateDrives()
 
 				break
@@ -151,7 +151,7 @@ func (d driveDetails) pChange(newPower string) {
 	}
 }
 
-func (d driveDetails) amChecked(antimatter bool) {
+func (d *driveDetails) amChecked(antimatter bool) {
 	if d.anti != antimatter {
 		if antimatter {
 			d.fuel = d.fuel / 10.0
@@ -187,7 +187,9 @@ func (d driveDetails) getDriveDetails() (driveDetails string) {
 	return
 }
 
-func (d driveDetails) updateDrives() (jChanged bool, mChanged bool) {
+// updateDrives limits the drives to what the tech level and power plant support,
+// then sizes and prices them for the current hull.
+func (d *driveDetails) updateDrives() (jChanged bool, mChanged bool) {
 	jChanged = false
 	maxJ := 8
 	maxM := 8
@@ -225,6 +227,7 @@ func (d driveDetails) updateDrives() (jChanged bool, mChanged bool) {
 	if d.j.perf > maxJ {
 		jChanged = true
 		jSelect.Selected = strconv.Itoa(maxJ)
+		jSelect.Refresh()
 		d.j.perf = maxJ
 	}
 
@@ -234,8 +237,18 @@ func (d driveDetails) updateDrives() (jChanged bool, mChanged bool) {
 	if d.m.perf > maxM {
 		mChanged = true
 		mSelect.Selected = strconv.Itoa(maxM)
+		mSelect.Refresh()
 		d.m.perf = maxM
 	}
+
+	hullTons := hullDetails.getHullTons()
+	d.j.tons = jTon[d.j.perf] * hullTons
+	d.j.cost = d.j.tons * jCost
+	d.m.tons = mTon[d.m.perf] * hullTons
+	d.m.cost = d.m.tons * mCost
+	d.p.tons = pTon[d.p.perf-1] * hullTons
+	d.p.cost = d.p.tons * pCost
+
 	driveLabel.SetText(d.getDriveDetails())
 	summary.update()
 

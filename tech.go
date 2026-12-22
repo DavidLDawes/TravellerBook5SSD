@@ -35,18 +35,27 @@ var (
 	techSelect  = widget.NewSelect(techLevels, nothing)
 )
 
-func (t tech) init(form *widget.Form, box *widget.Box) {
+func (t *tech) init(form *widget.Form, box *widget.Box) {
 	techSelect.SetSelected(defaultTech)
 	techSelect.PlaceHolder = defaultTech
 	techSelect.Selected = defaultTech
-	t.techChanged(defaultTech)
+	t.setTech(defaultTech)
 	techSelect.OnChanged = t.techChanged
 	form.AppendItem(widget.NewFormItem("Tech Level", techSelect))
 
 	box.Children = append(box.Children, detailTech)
 }
 
-func (t tech) techChanged(tlSelected string) {
+// techChanged applies a new tech level to everything that depends on it.
+func (t *tech) techChanged(tlSelected string) {
+	t.setTech(tlSelected)
+	hullDetails.techLimitsChanged()
+	drives.updateDrives()
+	electronics.refreshSelections()
+	summary.update()
+}
+
+func (t *tech) setTech(tlSelected string) {
 	t.level = tlSelected
 	t.offset = techToOffset(tlSelected)
 	detailTech.SetText(fmt.Sprintf("Tech Level %s\n", t.level))

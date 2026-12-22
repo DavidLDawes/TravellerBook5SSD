@@ -1,6 +1,11 @@
 package main
 
-import "testing"
+import (
+	"regexp"
+	"strconv"
+	"strings"
+	"testing"
+)
 
 func TestOperationsCrewByHullSize(t *testing.T) {
 	setupUI(t)
@@ -18,8 +23,12 @@ func TestOperationsCrewByHullSize(t *testing.T) {
 		{25000000, 490},
 	} {
 		hullDetails.tons = tc.tons
-		if got, _ := getOperationsCrew(); got != tc.want {
+		got, description := getOperationsCrew()
+		if got != tc.want {
 			t.Errorf("%d tons: crew %d, want %d", tc.tons, got, tc.want)
+		}
+		if listed := countRoles(t, description); listed != got {
+			t.Errorf("%d tons: crew %d, but the listed roles add up to %d", tc.tons, got, listed)
 		}
 	}
 }
@@ -62,4 +71,23 @@ func TestBerthSlidersUpdateTotals(t *testing.T) {
 	stateroomsChanged(0)
 	lowBerthChanged(0)
 	assertClose(t, "tons after clearing", berths.getTons(), 15)
+}
+
+var roleCount = regexp.MustCompile(`^(\d+)x? ?`)
+
+// countRoles adds up a list like "Captain, 2xPilot, 10 Maintenance".
+func countRoles(t *testing.T, description string) (total int) {
+	t.Helper()
+	for _, role := range strings.Split(strings.TrimSpace(description), ", ") {
+		count := 1
+		if match := roleCount.FindStringSubmatch(role); match != nil {
+			var err error
+			if count, err = strconv.Atoi(match[1]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		total += count
+	}
+
+	return
 }

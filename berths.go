@@ -228,7 +228,7 @@ func getOperationsCrew() (int, string) {
 		// 8x pursers, 4xbursers, 8xbankers, 4xcommander, 4xcaptain, 36xlt., 24x dept. heads, 16xcomms,
 		// 16xsensors, 12xpilot, 8xnav, 200xsecurity, 100xsupport, 50 maint
 		return 490,
-			"8x Pursers, 4xBursars, 8xBankers, 4xCommanders, 4xCaptains, 24xLt., 24xDept. Heads, 16xComms, 16xSensors, " +
-				"12xPilot, 8xNavigator, 200xSecurity, 100xSupport, 40 Maintenance\n"
+			"8x Pursers, 4xBursars, 8xBankers, 4xCommanders, 4xCaptains, 36xLt., 24xDept. Heads, 16xComms, 16xSensors, " +
+				"12xPilot, 8xNavigator, 200xSecurity, 100xSupport, 50 Maintenance\n"
 	}
 }
