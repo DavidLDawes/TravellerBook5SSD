@@ -22,13 +22,20 @@ func TestComputerTablesCoverEverySelection(t *testing.T) {
 
 func TestElectronicsFilteredByTech(t *testing.T) {
 	setupUI(t)
-	for offset := range techLevels {
-		techDetails.offset = offset
-		for _, e := range generalSelections {
-			_, err := electronics.getDetails(e.description)
-			available := err == nil
-			if want := e.tlMin <= offset; available != want {
-				t.Errorf("tech %d: %s available = %v, want %v", offset, e.description, available, want)
+	for _, list := range []struct {
+		tons   int
+		suites []electronicsDetails
+	}{{900, generalSelections}, {1000, capitalSelections}} {
+		hullDetails.tons = list.tons
+		for offset := range techLevels {
+			techDetails.offset = offset
+			for _, e := range list.suites {
+				_, err := electronics.getDetails(e.description)
+				available := err == nil
+				if want := e.tlMin <= offset; available != want {
+					t.Errorf("%d tons, tech %d: %s available = %v, want %v",
+						list.tons, offset, e.description, available, want)
+				}
 			}
 		}
 	}
@@ -36,6 +43,7 @@ func TestElectronicsFilteredByTech(t *testing.T) {
 
 func TestElectronicsLookup(t *testing.T) {
 	setupUI(t)
+	hullDetails.tons = 900
 	got, err := electronics.getDetails(LowElectronics.description)
 	if err != nil || got.description != LowElectronics.description {
 		t.Errorf("getDetails = %q, %v", got.description, err)

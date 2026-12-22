@@ -57,7 +57,7 @@ var (
 	}
 )
 
-func (h hull) init(form *widget.Form, box *widget.Box) {
+func (h *hull) init(form *widget.Form, box *widget.Box) {
 	hullSelect = widget.NewSelect(hullSizes, stringValuedNothing)
 	hullSelect.SetSelected(defaultHullString)
 	hullSelect.PlaceHolder = defaultHullString
@@ -90,7 +90,7 @@ func (h hull) init(form *widget.Form, box *widget.Box) {
 	armorLabel.Show()
 }
 
-func (h hull) hullChanged(hullSelected string) {
+func (h *hull) hullChanged(hullSelected string) {
 	for _, nextTonnage := range hullSizes {
 		if hullSelected == nextTonnage {
 			hTons, err := strconv.Atoi(hullSelected)
@@ -99,7 +99,9 @@ func (h hull) hullChanged(hullSelected string) {
 				h.tonString = hullSelected
 				h.updateHullDetails()
 				drives.updateDrives()
-				summary.update()
+				electronics.refreshSelections()
+				// the operations crew depends on hull size; this updates the summary too
+				updateBerths()
 			}
 			break
 		}
@@ -125,6 +127,17 @@ func (h hull) armorChanged(armorSelected string) {
 			summary.update()
 		}
 	}
+}
+
+// techLimitsChanged offers the armor available at the current tech level, and
+// reduces armor that is now too heavy to the best available.
+func (h *hull) techLimitsChanged() {
+	armorSelect.Options = h.getArmorRangeFromTech()
+	if best := len(armorSelect.Options) - 1; h.armor > best {
+		armorSelect.Selected = armorSelect.Options[best]
+		h.armorChanged(armorSelect.Selected)
+	}
+	armorSelect.Refresh()
 }
 
 func (h hull) getArmorRangeFromTech() (available []string) {

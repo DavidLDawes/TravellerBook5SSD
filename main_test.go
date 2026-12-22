@@ -19,11 +19,12 @@ func TestSetupBuildsEveryControl(t *testing.T) {
 
 func TestShipTotals(t *testing.T) {
 	setupUI(t)
-	// Drives and fuel 55.5, commercial electronics 6, model 2 computer 3, crew berths 15
-	assertClose(t, "tons", getTons(), 79.5)
-	assertClose(t, "cargo", getCargo(), 1000-79.5)
-	// Drives 15.3, electronics 6, computer 12, berths 5
-	assertClose(t, "cost", getCost(), 38.3)
+	// M-2 12.5, P-2 20, no jump drive at tech A, fuel 43,
+	// commercial electronics 6, model 2 computer 3, crew berths 15
+	assertClose(t, "tons", getTons(), 99.5)
+	assertClose(t, "cargo", getCargo(), 1000-99.5)
+	// M-2 6.25, P-2 10, electronics 6, computer 12, berths 5
+	assertClose(t, "cost", getCost(), 39.25)
 }
 
 func TestSummaryFollowsBerths(t *testing.T) {
