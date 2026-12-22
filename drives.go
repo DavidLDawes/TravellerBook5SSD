@@ -32,6 +32,8 @@ const (
 	// Jump fuel is 10% of the hull per jump number, including 2 weeks of operation
 	jumpFuel      = float32(0.1)
 	includedWeeks = 2
+	// Without a jump drive those 2 weeks take 1% of the hull
+	noJumpFuel = float32(0.01)
 	// Each further week takes another 1% of the hull
 	weeklyFuel = float32(0.01)
 	// Antimatter needs a tenth of the fuel
@@ -188,6 +190,9 @@ func (d *driveDetails) weeksChanged(newWeeks string) {
 // figureFuel returns the tons of fuel needed for a jump and the weeks of operation.
 func (d driveDetails) figureFuel(hullTons float32) float32 {
 	fraction := jumpFuel*float32(d.j.perf) + weeklyFuel*float32(max(0, d.weeks-includedWeeks))
+	if d.j.perf == 0 {
+		fraction += noJumpFuel
+	}
 	if d.anti {
 		fraction *= antimatterFuel
 	}

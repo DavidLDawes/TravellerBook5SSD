@@ -12,9 +12,10 @@ func TestFuel(t *testing.T) {
 	}{
 		{"J-1", 200, 1, 2, false, 20},
 		{"J-2", 200, 2, 2, false, 40},
-		{"no jump drive", 200, 0, 2, false, 0},
+		{"no jump drive", 200, 0, 2, false, 2},
 		{"two extra weeks", 200, 1, 4, false, 24},
-		{"extra week without jump", 200, 0, 3, false, 2},
+		{"extra week without jump", 200, 0, 3, false, 4},
+		{"antimatter without jump", 1000, 0, 2, true, 1},
 		{"antimatter J-2", 200, 2, 2, true, 4},
 		{"antimatter with extra weeks", 1000, 1, 5, true, 13},
 	} {
@@ -27,7 +28,7 @@ func TestFuel(t *testing.T) {
 
 func TestFuelFollowsControls(t *testing.T) {
 	setupUI(t)
-	assertClose(t, "default", drives.fuel, 0)
+	assertClose(t, "default", drives.fuel, 10)
 	techSelect.SetSelected("L")
 	jSelect.SetSelected("2")
 	assertClose(t, "J-2", drives.fuel, 200)
