@@ -252,7 +252,7 @@ func (e electronicsDetails) getDetails(selection string) (details electronicsDet
 		}
 	}
 
-	return details, fmt.Errorf("%W", "No matching electronics found")
+	return details, fmt.Errorf("No matching electronics found")
 }
 
 func (e electronicsDetails) getSelections(choices []electronicsDetails) (selections []string) {
