@@ -160,8 +160,8 @@ func (e *electronicsDetails) init(form *widget.Form, box *fyne.Container) {
 	computerLabel.SetText(e.updateComputer())
 	computerLabel.Show()
 
-	electronicsSelect.OnChanged = e.electronicsChanged
-	computerSelect.OnChanged = electronics.computerChanged
+	electronicsSelect.OnChanged = limited(e.electronicsChanged)
+	computerSelect.OnChanged = limited(electronics.computerChanged)
 
 	form.AppendItem(widget.NewFormItem("Electronics Suite", electronicsSelect))
 	form.AppendItem(widget.NewFormItem("Computer", computerSelect))

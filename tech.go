@@ -41,7 +41,7 @@ func (t *tech) init(form *widget.Form, box *fyne.Container) {
 	techSelect.PlaceHolder = defaultTech
 	techSelect.Selected = defaultTech
 	t.setTech(defaultTech)
-	techSelect.OnChanged = t.techChanged
+	techSelect.OnChanged = limited(t.techChanged)
 	form.AppendItem(widget.NewFormItem("Tech Level", techSelect))
 
 	box.Add(detailTech)

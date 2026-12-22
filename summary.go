@@ -25,6 +25,8 @@ func (s summaryStruct) init(form *widget.Form, box *fyne.Container) {
 		hullDetails.tons, getTons(), getCargo()))
 	summaryLabel.Show()
 	box.Add(summaryLabel)
+	box.Add(overweightLabel)
+	updateOverweightWarning()
 }
 
 func (s summaryStruct) update() {
@@ -33,4 +35,5 @@ func (s summaryStruct) update() {
 	summaryLabel.SetText(fmt.Sprintf("Hull tonnage: %d - %.1f tons used, leaving %.1f tons for cargo",
 		hullDetails.tons, getTons(), getCargo()))
 	summaryLabel.Show()
+	updateOverweightWarning()
 }

@@ -70,7 +70,7 @@ func (h *hull) init(form *widget.Form, box *fyne.Container) {
 	armorSelect.SetSelected(defaultArmorString)
 	armorSelect.PlaceHolder = noneString
 	armorSelect.Selected = noneString
-	armorSelect.OnChanged = h.armorChanged
+	armorSelect.OnChanged = limited(h.armorChanged)
 	armorSelect.Show()
 
 	form.AppendItem(widget.NewFormItem("Hull", hullSelect))

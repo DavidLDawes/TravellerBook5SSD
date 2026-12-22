@@ -20,20 +20,31 @@ type drive struct {
 // drivedetails gathers drives, fuel, and the output UI stuff needed externally
 // Most of the methods in this module are off of this driveDetails struct.
 type driveDetails struct {
-	j    drive
-	m    drive
-	p    drive
-	fuel float32
-	anti bool
+	j     drive
+	m     drive
+	p     drive
+	fuel  float32
+	anti  bool
+	weeks int // weeks of operation to carry fuel for
 }
+
+const (
+	// Jump fuel is 10% of the hull per jump number, including 2 weeks of operation
+	jumpFuel      = float32(0.1)
+	includedWeeks = 2
+	// Each further week takes another 1% of the hull
+	weeklyFuel = float32(0.01)
+	// Antimatter needs a tenth of the fuel
+	antimatterFuel = float32(0.1)
+)
 
 var (
 	drives = driveDetails{
-		j:    drive{6, 12, 2, 1},
-		m:    drive{2.5, 1.3, 2, 0},
-		p:    drive{4, 2, 2, 0},
-		fuel: 43,
-		anti: false,
+		// tonnage, cost and fuel are worked out from these by updateDrives
+		j:     drive{perf: 2, eng: 1},
+		m:     drive{perf: 2},
+		p:     drive{perf: 2},
+		weeks: includedWeeks,
 	}
 
 	driveSelections = []string{
@@ -45,12 +56,18 @@ var (
 		"11", "12", "13", "14", "15", "16", "17", "18", "19", "20",
 	}
 
+	weeksSelections = []string{
+		"2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12",
+	}
+
 	tech4JDrives = []int{0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 14, 18}
 
 	jSelect *widget.Select
 	mSelect *widget.Select
 	pSelect *widget.Select
 	amCheck *widget.Check
+
+	weeksSelect *widget.Select
 
 	driveLabel      = widget.NewLabel("Drive details go here")
 	driveDetailsBox = container.NewVBox(driveLabel)
@@ -67,8 +84,8 @@ var (
 	jTon = []float32{0.0, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.075, 0.08}
 	// Note: pTon starts with a value for P-1, since you MUST include power.
 	pTon = []float32{
-		0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.065, 0.08, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0,
-		2.25, 2.5, 2.75, 3.0, 3.333, 3.6666, 4.0,
+		0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.065, 0.08, 0.1, 0.11,
+		0.12, 0.13, 0.14, 0.15, 0.16, 0.17, 0.18, 0.19, 0.2, 0.21,
 	}
 	pTonByTech = []float32{1.25, 1.0, 1.0, 1.0, 1.0, 0.75, 0.6, 0.5, 0.4, 0.33, 0.25, 0.2, 0.1666}
 )
@@ -79,29 +96,35 @@ func (d *driveDetails) init(form *widget.Form, box *fyne.Container) {
 	jSelect = widget.NewSelect(driveSelections, stringValuedNothing)
 	jSelect.SetSelected("2")
 	jSelect.Selected = "2"
-	jSelect.OnChanged = d.jChange
+	jSelect.OnChanged = limited(d.jChange)
 	jSelect.Show()
 
 	mSelect = widget.NewSelect(driveSelections, stringValuedNothing)
 	mSelect.SetSelected("2")
 	mSelect.Selected = "2"
-	mSelect.OnChanged = d.mChange
+	mSelect.OnChanged = limited(d.mChange)
 	mSelect.Show()
 
 	pSelect = widget.NewSelect(powerSelections, stringValuedNothing)
 	pSelect.SetSelected("2")
 	pSelect.Selected = "2"
-	pSelect.OnChanged = d.pChange
+	pSelect.OnChanged = limited(d.pChange)
 	pSelect.Show()
 
-	amCheck = widget.NewCheck("Antimatter", d.amChecked)
+	amCheck = widget.NewCheck("Antimatter", limited(d.amChecked))
 	amCheck.Checked = false
 	amCheck.Show()
+
+	weeksSelect = widget.NewSelect(weeksSelections, stringValuedNothing)
+	weeksSelect.SetSelected(strconv.Itoa(includedWeeks))
+	weeksSelect.OnChanged = limited(d.weeksChanged)
+	weeksSelect.Show()
 
 	form.AppendItem(widget.NewFormItem("Jump Drive", jSelect))
 	form.AppendItem(widget.NewFormItem("Maneuver Drive", mSelect))
 	form.AppendItem(widget.NewFormItem("Power Plant", pSelect))
 	form.AppendItem(widget.NewFormItem("Antimatter", amCheck))
+	form.AppendItem(widget.NewFormItem("Weeks of Operation", weeksSelect))
 
 	// size the default drives for the default hull and tech level
 	d.updateDrives()
@@ -149,15 +172,27 @@ func (d *driveDetails) pChange(newPower string) {
 
 func (d *driveDetails) amChecked(antimatter bool) {
 	if d.anti != antimatter {
-		if antimatter {
-			d.fuel = d.fuel / 10.0
-		} else {
-			d.fuel = d.fuel * 10
-		}
 		d.anti = antimatter
 		d.updateDrives()
-		summary.update()
 	}
+}
+
+func (d *driveDetails) weeksChanged(newWeeks string) {
+	weeks, err := strconv.Atoi(newWeeks)
+	if err == nil && weeks >= includedWeeks {
+		d.weeks = weeks
+		d.updateDrives()
+	}
+}
+
+// figureFuel returns the tons of fuel needed for a jump and the weeks of operation.
+func (d driveDetails) figureFuel(hullTons float32) float32 {
+	fraction := jumpFuel*float32(d.j.perf) + weeklyFuel*float32(max(0, d.weeks-includedWeeks))
+	if d.anti {
+		fraction *= antimatterFuel
+	}
+
+	return fraction * hullTons
 }
 
 func (d driveDetails) getDriveDetails() (driveDetails string) {
@@ -244,6 +279,7 @@ func (d *driveDetails) updateDrives() (jChanged bool, mChanged bool) {
 	d.m.cost = d.m.tons * mCost
 	d.p.tons = pTon[d.p.perf-1] * hullTons
 	d.p.cost = d.p.tons * pCost
+	d.fuel = d.figureFuel(hullTons)
 
 	driveLabel.SetText(d.getDriveDetails())
 	summary.update()

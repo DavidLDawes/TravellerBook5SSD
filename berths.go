@@ -96,12 +96,12 @@ func (b allBerths) init(form *widget.Form, box *fyne.Container) {
 	stateroomSlider = widget.NewSlider(0.0, 200.0)
 	stateroomSlider.Value = 0
 	stateroomSlider.Show()
-	stateroomSlider.OnChanged = stateroomsChanged
+	stateroomSlider.OnChanged = limited(stateroomsChanged)
 
 	lowBerthSlider = widget.NewSlider(0.0, 150.0)
 	lowBerthSlider.Value = 0
 	lowBerthSlider.Show()
-	lowBerthSlider.OnChanged = lowBerthChanged
+	lowBerthSlider.OnChanged = limited(lowBerthChanged)
 
 	form.AppendItem(widget.NewFormItem("Staterooms", stateroomSlider))
 	form.AppendItem(widget.NewFormItem("Low Berths", lowBerthSlider))
