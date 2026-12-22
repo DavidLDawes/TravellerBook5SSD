@@ -3,7 +3,8 @@ package main
 import (
 	"fmt"
 
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/widget"
 )
 
 const (
@@ -35,7 +36,7 @@ var (
 	techSelect  = widget.NewSelect(techLevels, nothing)
 )
 
-func (t *tech) init(form *widget.Form, box *widget.Box) {
+func (t *tech) init(form *widget.Form, box *fyne.Container) {
 	techSelect.SetSelected(defaultTech)
 	techSelect.PlaceHolder = defaultTech
 	techSelect.Selected = defaultTech
@@ -43,7 +44,7 @@ func (t *tech) init(form *widget.Form, box *widget.Box) {
 	techSelect.OnChanged = t.techChanged
 	form.AppendItem(widget.NewFormItem("Tech Level", techSelect))
 
-	box.Children = append(box.Children, detailTech)
+	box.Add(detailTech)
 }
 
 // techChanged applies a new tech level to everything that depends on it.

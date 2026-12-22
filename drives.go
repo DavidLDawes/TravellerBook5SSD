@@ -4,7 +4,9 @@ import (
 	"fmt"
 	"strconv"
 
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/widget"
 )
 
 // drive structure defines what we need to know about a given drive
@@ -50,14 +52,8 @@ var (
 	pSelect *widget.Select
 	amCheck *widget.Check
 
-	driveForm = widget.NewForm(
-		widget.NewFormItem("Jump Drive", jSelect),
-		widget.NewFormItem("Maneuver Drive", mSelect),
-		widget.NewFormItem("Power Plant", pSelect),
-		widget.NewFormItem("Antimatter", amCheck))
-
-	driveLabel      = *widget.NewLabel("Drive details go here")
-	driveDetailsBox = widget.NewVBox(&driveLabel)
+	driveLabel      = widget.NewLabel("Drive details go here")
+	driveDetailsBox = container.NewVBox(driveLabel)
 
 	// Jump drives cost 2 MCr/ton
 	jCost = float32(2)
@@ -77,8 +73,8 @@ var (
 	pTonByTech = []float32{1.25, 1.0, 1.0, 1.0, 1.0, 0.75, 0.6, 0.5, 0.4, 0.33, 0.25, 0.2, 0.1666}
 )
 
-func (d *driveDetails) init(form *widget.Form, box *widget.Box) {
-	box.Children = append(box.Children, driveDetailsBox)
+func (d *driveDetails) init(form *widget.Form, box *fyne.Container) {
+	box.Add(driveDetailsBox)
 
 	jSelect = widget.NewSelect(driveSelections, stringValuedNothing)
 	jSelect.SetSelected("2")

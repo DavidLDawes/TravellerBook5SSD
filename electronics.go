@@ -4,7 +4,8 @@ import (
 	"fmt"
 	"strconv"
 
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/widget"
 )
 
 type electronicsDetails struct {
@@ -135,12 +136,13 @@ var (
 	electronicsSelect *widget.Select
 	computerSelect    *widget.Select
 
-	electronicsLabel = *widget.NewLabel("Electronics details go here")
-	computerLabel    = *widget.NewLabel("Computer details go here")
+	electronicsLabel = widget.NewLabel("Electronics details go here")
+	computerLabel    = widget.NewLabel("Computer details go here")
 )
 
-func (e *electronicsDetails) init(form *widget.Form, box *widget.Box) {
-	box.Children = append(box.Children, &electronicsLabel, &computerLabel)
+func (e *electronicsDetails) init(form *widget.Form, box *fyne.Container) {
+	box.Add(electronicsLabel)
+	box.Add(computerLabel)
 
 	electronicsSelect = widget.NewSelect(e.getSelections(e.getElectronicSelections()), stringValuedNothing)
 	electronicsSelect.SetSelected(e.description)

@@ -3,7 +3,8 @@ package main
 import (
 	"fmt"
 
-	"fyne.io/fyne/widget"
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/widget"
 )
 
 type summaryStruct struct {
@@ -14,16 +15,16 @@ type summaryStruct struct {
 
 var (
 	summary      summaryStruct = summaryStruct{}
-	summaryLabel               = *widget.NewLabel("Summary goes here")
+	summaryLabel               = widget.NewLabel("Summary goes here")
 )
 
-func (s summaryStruct) init(form *widget.Form, box *widget.Box) {
+func (s summaryStruct) init(form *widget.Form, box *fyne.Container) {
 	summary.cargo = getCargo()
 	summary.tons = float32(hullDetails.tons)
 	summaryLabel.SetText(fmt.Sprintf("Hull tonnage: %d - %.1f tons used, leaving %.1f tons for cargo",
 		hullDetails.tons, getTons(), getCargo()))
 	summaryLabel.Show()
-	box.Children = append(box.Children, &summaryLabel)
+	box.Add(summaryLabel)
 }
 
 func (s summaryStruct) update() {
