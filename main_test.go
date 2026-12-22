@@ -7,9 +7,9 @@ import (
 
 func TestSetupBuildsEveryControl(t *testing.T) {
 	setupUI(t)
-	// tech, hull, armor, jump, maneuver, power, antimatter
-	if got := len(settings.Items); got != 7 {
-		t.Errorf("%d settings, want 7", got)
+	// tech, hull, armor, jump, maneuver, power, antimatter, weeks
+	if got := len(settings.Items); got != 8 {
+		t.Errorf("%d settings, want 8", got)
 	}
 	// electronics, computer, staterooms, low berths
 	if got := len(secondSettings.Items); got != 4 {
@@ -19,10 +19,10 @@ func TestSetupBuildsEveryControl(t *testing.T) {
 
 func TestShipTotals(t *testing.T) {
 	setupUI(t)
-	// M-2 12.5, P-2 20, no jump drive at tech A, fuel 43,
+	// M-2 12.5, P-2 20, no jump drive or jump fuel at tech A,
 	// commercial electronics 6, model 2 computer 3, crew berths 15
-	assertClose(t, "tons", getTons(), 99.5)
-	assertClose(t, "cargo", getCargo(), 1000-99.5)
+	assertClose(t, "tons", getTons(), 56.5)
+	assertClose(t, "cargo", getCargo(), 1000-56.5)
 	// M-2 6.25, P-2 10, electronics 6, computer 12, berths 5
 	assertClose(t, "cost", getCost(), 39.25)
 }
